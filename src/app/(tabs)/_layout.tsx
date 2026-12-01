@@ -95,6 +95,20 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="manage-menu"
+        options={{
+          title: 'Menu',
+          href: canManageBookings ? '/manage-menu' : null,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? 'book' : 'book-outline'}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
