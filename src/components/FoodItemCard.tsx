@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, StyleSheet, Text, View } from 'react-native';
-import Button from '@/components/Button';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import DishImage from '@/components/DishImage';
 import RatingBadge from '@/components/RatingBadge';
 import type { MenuItem } from '@/data/menuData';
 
@@ -11,14 +11,8 @@ interface FoodItemCardProps {
 
 export default function FoodItemCard({ item, onPress }: FoodItemCardProps) {
   return (
-    <Button
-      variant="plain"
-      size="medium"
-      style={styles.card}
-      onPress={onPress}
-      accessibilityLabel={`View ${item.name}, ${item.price}`}
-    >
-      <Image source={{ uri: item.image }} style={styles.image} />
+    <View style={styles.card}>
+      <DishImage uri={item.image} style={styles.image} />
       <View style={styles.details}>
         <View style={styles.cardHeader}>
           <Text style={styles.category}>{item.category}</Text>
@@ -30,25 +24,26 @@ export default function FoodItemCard({ item, onPress }: FoodItemCardProps) {
         </Text>
         <View style={styles.footer}>
           <Text style={styles.price}>{item.price}</Text>
-          <View style={styles.viewBadge}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`View ${item.name}, ${item.price}`}
+            style={({ pressed }) => [
+              styles.viewBadge,
+              pressed && styles.viewBadgePressed,
+            ]}
+            onPress={onPress}
+          >
             <Text style={styles.viewBadgeText}>View Item</Text>
             <Ionicons name="chevron-forward" size={14} color="#101512" />
-          </View>
+          </Pressable>
         </View>
       </View>
-    </Button>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    justifyContent: 'flex-start',
-    gap: 0,
-    minHeight: 0,
-    paddingHorizontal: 0,
-    paddingVertical: 0,
     backgroundColor: 'rgba(55, 40, 40, 0.65)',
     borderRadius: 16,
     borderWidth: 1,
@@ -85,12 +80,13 @@ const styles = StyleSheet.create({
   price: { color: '#fffaf6', fontSize: 18, fontWeight: '700' },
   viewBadge: {
     backgroundColor: '#CFA04A',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
+  viewBadgePressed: { opacity: 0.72 },
   viewBadgeText: { color: '#101512', fontSize: 12, fontWeight: '700' },
 });

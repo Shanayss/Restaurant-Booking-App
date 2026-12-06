@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
-  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import Button from '@/components/Button';
+import DishImage from '@/components/DishImage';
 import RatingBadge from '@/components/RatingBadge';
 import ScreenBackground from '@/components/ScreenBackground';
 import SurfaceCard from '@/components/SurfaceCard';
@@ -93,7 +93,7 @@ export default function DetailsScreen() {
         </View>
 
         <View style={styles.imageContainer}>
-          <Image source={{ uri: item.image }} style={styles.heroImage} />
+          <DishImage uri={item.image} style={styles.heroImage} />
         </View>
 
         <SurfaceCard variant="solid" style={styles.contentCard}>

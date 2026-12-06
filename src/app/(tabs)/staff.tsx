@@ -4,14 +4,17 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Button from '@/components/Button';
 import ScreenBackground from '@/components/ScreenBackground';
 import SurfaceCard from '@/components/SurfaceCard';
+import { timeToMinutes } from '@/components/TimeField';
 import { useUserContext } from '@/context/UserContext';
 import { MENU_ITEMS } from '@/data/menuData';
 
 export default function StaffBookingsScreen() {
   const { user, reservations, updateReservationStatus } = useUserContext();
   const canManageBookings = user?.role === 'staff' || user?.role === 'admin';
-  const sortedReservations = [...reservations].sort((a, b) =>
-    `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`),
+  const sortedReservations = [...reservations].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      timeToMinutes(a.time) - timeToMinutes(b.time),
   );
 
   if (!canManageBookings) {

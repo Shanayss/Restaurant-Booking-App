@@ -1,13 +1,15 @@
 import Button from '@/components/Button';
+import DateField from '@/components/DateField';
 import InputField from '@/components/InputField';
 import ScreenBackground from '@/components/ScreenBackground';
 import SurfaceCard from '@/components/SurfaceCard';
+import TimeField, { timeToMinutes } from '@/components/TimeField';
 import { useUserContext } from '@/context/UserContext';
 import { MENU_ITEMS } from '@/data/menuData';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 export default function BookingsScreen() {
   const {
@@ -31,6 +33,14 @@ export default function BookingsScreen() {
     (reservation) => reservation.userId === user?.id,
   );
 
+  const guestNumber = Number(guestCount) || 0;
+
+  const changeGuests = (next: number) => {
+    setGuestCount(String(Math.min(10, Math.max(1, next))));
+    setErrorMessage('');
+    setSuccessMessage('');
+  };
+
   const handleFinalize = () => {
     setErrorMessage('');
     setSuccessMessage('');
@@ -45,36 +55,27 @@ export default function BookingsScreen() {
       return;
     }
 
-    const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-    if (!dateMatch) {
-      setErrorMessage('Enter a valid date using YYYY-MM-DD.');
+    if (!date) {
+      setErrorMessage('Select a booking date.');
       return;
     }
 
-    const [, yearText, monthText, dayText] = dateMatch;
-    const year = Number(yearText);
-    const month = Number(monthText);
-    const day = Number(dayText);
-    const selectedDate = new Date(year, month - 1, day);
+    if (!time) {
+      setErrorMessage('Select a booking time.');
+      return;
+    }
 
+    const now = new Date();
+    const todayIso = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0'),
+    ].join('-');
     if (
-      selectedDate.getFullYear() !== year ||
-      selectedDate.getMonth() !== month - 1 ||
-      selectedDate.getDate() !== day
+      date === todayIso &&
+      timeToMinutes(time) <= now.getHours() * 60 + now.getMinutes()
     ) {
-      setErrorMessage('Enter a real calendar date using YYYY-MM-DD.');
-      return;
-    }
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (selectedDate < today) {
-      setErrorMessage('Choose today or a future date.');
-      return;
-    }
-
-    if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) {
-      setErrorMessage('Enter a valid time using 24-hour format, such as 18:30.');
+      setErrorMessage('Choose a time later than the current time.');
       return;
     }
 
@@ -134,42 +135,61 @@ export default function BookingsScreen() {
 
         <Text style={styles.sectionTitle}>Finalize reservation</Text>
         <SurfaceCard variant="solid" style={styles.formCard}>
-          <InputField
+          <DateField
             label="Booking date"
-            iconName="calendar-outline"
             value={date}
-            onChangeText={(value) => {
+            onChange={(value) => {
               setDate(value);
               setErrorMessage('');
               setSuccessMessage('');
             }}
-            placeholder="YYYY-MM-DD"
-            autoCapitalize="none"
           />
-          <InputField
-            label="Booking time (24-hour)"
-            iconName="time-outline"
+          <TimeField
+            label="Booking time"
             value={time}
-            onChangeText={(value) => {
+            onChange={(value) => {
               setTime(value);
               setErrorMessage('');
               setSuccessMessage('');
             }}
-            placeholder="18:30"
-            autoCapitalize="none"
           />
-          <InputField
-            label="Number of guests (1-10)"
-            iconName="people-outline"
-            value={guestCount}
-            onChangeText={(value) => {
-              setGuestCount(value);
-              setErrorMessage('');
-              setSuccessMessage('');
-            }}
-            placeholder="2"
-            keyboardType="number-pad"
-          />
+          <View style={styles.guestField}>
+            <Text style={styles.guestLabel}>Number of guests (1-10)</Text>
+            <View style={styles.stepper}>
+              <Button
+                variant="secondary"
+                size="small"
+                style={styles.stepperButton}
+                icon={<Ionicons name="remove" size={22} color="#fffaf6" />}
+                accessibilityLabel="Decrease guests"
+                disabled={guestNumber <= 1}
+                onPress={() => changeGuests(guestNumber - 1)}
+              />
+              <TextInput
+                style={styles.stepperInput}
+                value={guestCount}
+                onChangeText={(value) => {
+                  setGuestCount(value.replace(/[^0-9]/g, ''));
+                  setErrorMessage('');
+                  setSuccessMessage('');
+                }}
+                keyboardType="number-pad"
+                maxLength={2}
+                selectTextOnFocus
+                placeholder="2"
+                placeholderTextColor="#626b68"
+              />
+              <Button
+                variant="secondary"
+                size="small"
+                style={styles.stepperButton}
+                icon={<Ionicons name="add" size={22} color="#fffaf6" />}
+                accessibilityLabel="Increase guests"
+                disabled={guestNumber >= 10}
+                onPress={() => changeGuests(guestNumber + 1)}
+              />
+            </View>
+          </View>
           <InputField
             label="Special requests (optional)"
             iconName="chatbubble-ellipses-outline"
@@ -306,6 +326,40 @@ const styles = StyleSheet.create({
   },
   formCard: {
     padding: 16,
+  },
+  guestField: {
+    marginBottom: 18,
+  },
+  guestLabel: {
+    color: '#b7c0bc',
+    fontSize: 16,
+    marginBottom: 8,
+  },
+  stepper: {
+    height: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    gap: 8,
+    backgroundColor: 'rgba(10, 18, 15, 0.57)',
+    borderWidth: 1.4,
+    borderColor: 'rgba(76, 88, 82, 0.72)',
+    borderRadius: 16,
+  },
+  stepperInput: {
+    flex: 1,
+    color: '#f2eee8',
+    fontSize: 20,
+    fontWeight: '600',
+    textAlign: 'center',
+    paddingVertical: 0,
+  },
+  stepperButton: {
+    width: 44,
+    height: 40,
+    minHeight: 40,
+    paddingHorizontal: 0,
+    borderRadius: 12,
   },
   notesInput: {
     minHeight: 80,
