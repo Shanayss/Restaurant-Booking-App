@@ -16,4 +16,11 @@ export const STORED_STAFF: StoredStaff[] = [
     password: 'kean123',
     role: 'admin',
   },
+  {
+    id: 's2',
+    name: 'Allen Literato',
+    email: 'literato.allen@gmail.com',
+    password: 'mwehehe18',
+    role: 'admin',
+  },
 ];

@@ -15,13 +15,6 @@ export const STORED_CUSTOMERS: StoredCustomer[] = [
     role: "customer",
   },
   {
-    id: "c3",
-    name: "Allen Literato",
-    email: "literato.allen@gmail.com",
-    password: "mwehehe18",
-    role: "customer",
-  },
-  {
     id: "c4",
     name: "Vanessa Dajang",
     email: "vanessada758@gmail.com",

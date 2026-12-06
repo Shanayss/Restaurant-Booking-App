@@ -12,6 +12,7 @@ export default function TabsLayout() {
       backBehavior={canManageBookings ? 'initialRoute' : 'firstRoute'}
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: '#101512' },
         tabBarActiveTintColor: '#CFA04A',
         tabBarInactiveTintColor: '#aab4b0',
         tabBarStyle: {
