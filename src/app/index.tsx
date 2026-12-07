@@ -151,7 +151,13 @@ export default function LoginScreen() {
           icon={<Text style={styles.googleG}>G</Text>}
           style={styles.googleButton}
           textStyle={styles.googleText}
-          onPress={() => Alert.alert('Google Login')}
+          onPress={() =>
+            Alert.alert(
+              'Google Sign-In Not Set Up',
+              'This button is a demo. Google sign-in is not connected yet, so no account was signed in.',
+              [{ text: 'OK' }],
+            )
+          }
         />
 
         <View style={styles.signupContainer}>
